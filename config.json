@@ -56,5 +56,17 @@
     "max_session_hours": 11.0,
     "smoke_test_samples": 32,
     "smoke_test_epochs": 1
+  },
+  "data_loader": {
+    "imagenet_mean": [0.485, 0.456, 0.406],
+    "imagenet_std": [0.229, 0.224, 0.225],
+    "grid_num_studies": 8,
+    "augmentation": {
+      "rotation_deg": 10.0,
+      "shift_frac": 0.05,
+      "brightness": 0.10,
+      "contrast": 0.10,
+      "flip": false
+    }
   }
 }

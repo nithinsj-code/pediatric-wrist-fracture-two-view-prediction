@@ -68,5 +68,19 @@
       "contrast": 0.10,
       "flip": false
     }
+  },
+  "phase4": {
+    "lr": 0.0001,
+    "overfit_lr": 0.001,
+    "weight_decay": 0.0001,
+    "max_epochs": 25,
+    "patience": 5,
+    "overfit_epochs": 40,
+    "overfit_samples": 32,
+    "num_workers": 2,
+    "dropout_single": 0.2,
+    "dropout_fusion": 0.3,
+    "fusion_hidden": 256,
+    "bootstrap_resamples": 2000
   }
 }

@@ -1,0 +1,4 @@
+# Extra packages pinned outside Kaggle's preinstalled PyTorch stack.
+# Phase 1 uses only stdlib + Kaggle preinstalled numpy/pandas/scikit-learn.
+# Add pinned extras in later phases as needed.
+pytest==9.1.1

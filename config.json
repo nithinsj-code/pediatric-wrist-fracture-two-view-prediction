@@ -1,0 +1,60 @@
+{
+  "project": {
+    "name": "pediatric-wrist-two-view-fracture-detection",
+    "description": "Research prototype comparing single-view, fixed combination, and learned two-view fusion on first-visit pediatric wrist X-rays (GRAZPEDWRI-DX). Not a medical device."
+  },
+  "paths": {
+    "kaggle_input_root": "/kaggle/input",
+    "kaggle_working_root": "/kaggle/working",
+    "kaggle_temp_cache": "/kaggle/temp/img_cache",
+    "splits_csv": "data/splits.csv",
+    "studies_csv": "data/studies.csv"
+  },
+  "seeds": {
+    "default": 42,
+    "split": 42,
+    "models": [1, 2, 3]
+  },
+  "data": {
+    "expected_columns": [
+      "filestem",
+      "patient_id",
+      "study_number",
+      "laterality",
+      "projection",
+      "initial_exam",
+      "cast",
+      "metal",
+      "diagnosis_uncertain",
+      "fracture_visible",
+      "age",
+      "gender"
+    ],
+    "projection_codes": {
+      "ap": 1,
+      "lateral": 2,
+      "oblique": 3
+    },
+    "image_extensions": [
+      ".png",
+      ".jpg",
+      ".jpeg",
+      ".tif",
+      ".tiff"
+    ],
+    "split_ratios": {
+      "train": 0.70,
+      "val": 0.15,
+      "test": 0.15
+    }
+  },
+  "training": {
+    "img_size": 384,
+    "batch_size_single": 32,
+    "batch_size_pair": 16,
+    "mixed_precision": true,
+    "max_session_hours": 11.0,
+    "smoke_test_samples": 32,
+    "smoke_test_epochs": 1
+  }
+}

@@ -1,0 +1,45 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Secrets & credentials
+.env
+.env.*
+kaggle.json
+.kaggle/
+
+# Data, caches, weights, outputs
+data/*
+!data/.gitkeep
+!data/splits.csv
+!data/studies.csv
+cache/
+temp/
+outputs/
+weights/
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.h5
+*.zip
+*.tar.gz
+
+# Raw/sample medical images (never commit dataset images)
+*.dcm
+*.nii
+*.nii.gz
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

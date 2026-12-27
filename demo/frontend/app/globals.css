@@ -1,0 +1,118 @@
+:root {
+  --bg: #0f172a;
+  --card: #1e293b;
+  --border: #334155;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --warn-bg: #78350f;
+  --warn-border: #f59e0b;
+  --ok: #22c55e;
+  --high: #ef4444;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+.banner {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-weight: 600;
+  margin-bottom: 24px;
+  text-align: center;
+}
+
+h1 { margin: 0 0 6px; font-size: 1.7rem; }
+.subtitle { color: var(--muted); margin: 0 0 24px; }
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px;
+}
+
+label.upload-label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+input[type="file"] {
+  width: 100%;
+  color: var(--muted);
+}
+
+button.primary {
+  margin-top: 18px;
+  background: var(--accent);
+  color: #082f49;
+  border: none;
+  border-radius: 8px;
+  padding: 12px 22px;
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+button.primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.error {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #450a0a;
+  border: 1px solid #ef4444;
+  color: #fecaca;
+}
+
+.results { margin-top: 24px; }
+.score-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.score-big {
+  font-size: 2.2rem;
+  font-weight: 800;
+}
+.badge {
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.badge-review { background: #78350f; border: 1px solid #f59e0b; color: #fde68a; }
+.badge-low { background: #14532d; border: 1px solid #22c55e; color: #bbf7d0; }
+.badge-high { background: #7f1d1d; border: 1px solid #ef4444; color: #fecaca; }
+
+.heatmap-img {
+  width: 100%;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+}
+.meta { color: var(--muted); font-size: 0.88rem; margin-top: 8px; }

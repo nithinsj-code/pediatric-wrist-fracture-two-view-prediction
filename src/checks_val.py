@@ -270,7 +270,8 @@ def run_gradcam_and_text_masking(
 
     def fwd_hook(_module, _inp, out):
         captured["fmap"] = out
-        out.retain_grad()
+        if out.requires_grad:
+            out.retain_grad()
 
     handle = model.features.register_forward_hook(fwd_hook)
 

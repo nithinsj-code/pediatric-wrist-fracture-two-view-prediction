@@ -38,6 +38,11 @@ checkpoints/
 *.nii
 *.nii.gz
 
+# Demo build artifacts & local downloaded weights
+demo/frontend/node_modules/
+demo/frontend/.next/
+demo_bundle/
+
 # IDE / OS
 .vscode/
 .idea/

@@ -57,6 +57,45 @@ app.add_middleware(
 _STATE: dict[str, Any] = {"loaded": False, "model": None, "calibration": None, "device": None, "error": None}
 
 
+def _validate_xray_like(arr_raw: np.ndarray, arr_01: np.ndarray, filename: str) -> None:
+    """Conservative sanity guard to reject obvious non-X-rays (color photos, bright white documents).
+
+    Thresholds are intentionally loose so real 16-bit/8-bit wrist X-rays (and slightly tinted
+    RGB viewer exports) always pass. This is NOT a guaranteed medical OOD detector.
+    """
+    # 1. Color check (reject strongly colored RGB photos)
+    if arr_raw.ndim == 3 and arr_raw.shape[2] >= 3:
+        scale = 65535.0 if arr_raw.dtype == np.uint16 else (255.0 if arr_raw.dtype == np.uint8 else float(max(arr_raw.max(), 1.0)))
+        r = arr_raw[..., 0].astype(np.float32) / scale
+        g = arr_raw[..., 1].astype(np.float32) / scale
+        b = arr_raw[..., 2].astype(np.float32) / scale
+        mean_chroma = max(
+            float(np.abs(r - g).mean()),
+            float(np.abs(g - b).mean()),
+            float(np.abs(r - b).mean()),
+        )
+        if mean_chroma > 0.04:
+            raise HTTPException(
+                status_code=400,
+                detail=(
+                    f"Image appears to be a color photo rather than a grayscale wrist X-ray ({filename}). "
+                    "Please upload a grayscale AP/lateral radiograph."
+                ),
+            )
+
+    # 2. Bright document check (reject bright white pages with almost no dark X-ray background)
+    median_val = float(np.median(arr_01))
+    dark_frac = float((arr_01 < 0.15).mean())
+    if median_val > 0.70 and dark_frac < 0.05:
+        raise HTTPException(
+            status_code=400,
+            detail=(
+                f"Image appears to be a bright document/photo without a radiograph background ({filename}). "
+                "Please upload a wrist X-ray."
+            ),
+        )
+
+
 def _load_bytes_as_float01(raw: bytes, filename: str) -> np.ndarray:
     """Validate uploaded bytes as an image and convert to float32 [0, 1] without 8-bit clipping."""
     if not raw:
@@ -68,17 +107,28 @@ def _load_bytes_as_float01(raw: bytes, filename: str) -> np.ndarray:
         with Image.open(io.BytesIO(raw)) as verify_img:
             verify_img.verify()
         with Image.open(io.BytesIO(raw)) as img:
-            arr = np.asarray(img)
+            arr_raw = np.asarray(img)
     except (UnidentifiedImageError, OSError, SyntaxError, ValueError) as exc:
         raise HTTPException(status_code=400, detail=f"Invalid or non-image file: {filename}") from exc
 
+    arr = arr_raw
     if arr.ndim == 3:
         if arr.shape[2] >= 3 and np.array_equal(arr[..., 0], arr[..., 1]) and np.array_equal(arr[..., 0], arr[..., 2]):
             arr = arr[..., 0]
+            if arr.dtype == np.uint16:
+                arr_01 = np.clip(arr.astype(np.float32) / 65535.0, 0.0, 1.0)
+            elif arr.dtype == np.uint8:
+                arr_01 = np.clip(arr.astype(np.float32) / 255.0, 0.0, 1.0)
+            else:
+                raise HTTPException(status_code=400, detail=f"Unsupported image pixel format ({arr.dtype}): {filename}")
+            _validate_xray_like(arr_raw, arr_01, filename)
+            return arr_01
         else:
-            arr = 0.299 * arr[..., 0].astype(np.float32) + 0.587 * arr[..., 1].astype(np.float32) + 0.114 * arr[..., 2].astype(np.float32)
-            max_val = 65535.0 if arr.dtype == np.uint16 else (255.0 if arr.max() <= 255.0 else float(max(arr.max(), 1.0)))
-            return np.clip(arr / max_val, 0.0, 1.0).astype(np.float32)
+            max_val = 65535.0 if arr.dtype == np.uint16 else (255.0 if arr.dtype == np.uint8 else float(max(arr.max(), 1.0)))
+            lum = 0.299 * arr[..., 0].astype(np.float32) + 0.587 * arr[..., 1].astype(np.float32) + 0.114 * arr[..., 2].astype(np.float32)
+            arr_01 = np.clip(lum / max_val, 0.0, 1.0).astype(np.float32)
+            _validate_xray_like(arr_raw, arr_01, filename)
+            return arr_01
 
     if arr.dtype == np.uint16:
         out = arr.astype(np.float32) / 65535.0
@@ -93,7 +143,9 @@ def _load_bytes_as_float01(raw: bytes, filename: str) -> np.ndarray:
     else:
         raise HTTPException(status_code=400, detail=f"Unsupported image pixel format ({arr.dtype}): {filename}")
 
-    return np.clip(out, 0.0, 1.0).astype(np.float32)
+    arr_01 = np.clip(out, 0.0, 1.0).astype(np.float32)
+    _validate_xray_like(arr_raw, arr_01, filename)
+    return arr_01
 
 
 def _overlay_cam_png_b64(arr_01: np.ndarray, cam_01: np.ndarray, alpha: float = 0.40) -> str:
